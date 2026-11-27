@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173b5e">
+  <meta name="description" content="Belajar bahasa Jerman dari B1 menuju B2 dengan kuis dan misi harian.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <title>Deutsch Quest — B1 to B2</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172b3a;background:#f3f6f9}
+    *{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}
+    .wrap{max-width:760px;margin:auto;padding:18px}
+    header{background:linear-gradient(120deg,#173b5e,#286b82);color:white;border-radius:18px;padding:22px}
+    header h1{margin:5px 0;font-size:27px}header p{margin:0;color:#e1edf3}
+    .stats{display:flex;gap:12px;margin-top:18px}.stat{flex:1;background:#ffffff20;padding:10px;border-radius:12px}
+    .stat small{display:block;opacity:.8}.stat strong{font-size:20px}
+    .panel{background:white;border:1px solid #dce5ec;border-radius:15px;padding:16px;margin:14px 0}
+    .muted{color:#607382;font-size:14px}.progress{height:9px;background:#e5edf2;border-radius:20px;overflow:hidden;margin:9px 0 15px}
+    .progress span{display:block;height:100%;width:0;background:#32a477;transition:width .2s}
+    nav{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+    nav button,.secondary{border:1px solid #d4dfe7;background:white;color:#244052;padding:9px 12px;border-radius:10px}
+    nav button.active,.primary{background:#245b78;color:white;border-color:#245b78}
+    .primary{padding:11px 16px;border:0;border-radius:10px;font-weight:650}
+    .mission{display:block;width:100%;text-align:left;margin-top:9px}
+    .choice{display:block;width:100%;text-align:left;background:white;border:1px solid #d5e0e7;border-radius:10px;padding:12px;margin:8px 0}
+    .choice.good{border:2px solid #269b69;background:#effaf5}.choice.bad{border:2px solid #d66b62;background:#fff3f1}
+    .choice:disabled{color:#172b3a;opacity:1}
+    .feedback{padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .hidden{display:none!important}footer{font-size:12px;color:#607382;display:flex;justify-content:space-between;margin:18px 2px}
+    @media(max-width:430px){.wrap{padding:12px}.stats{gap:7px}.stat{padding:8px}.stat strong{font-size:17px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <small>DEIN DEUTSCH-ABENTEUER</small>
+  <h1>Deutsch Quest 🇩🇪</h1>
+  <p>Von B1 bis B2 — Schritt für Schritt.</p>
+  <div class="stats">
+    <div class="stat"><small>PUNKTE</small><strong id="xp">0 XP</strong></div>
+    <div class="stat"><small>LEVEL</small><strong id="level">1</strong></div>
+    <div class="stat"><small>ZIEL</small><strong>B2.1</strong></div>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="row"><b>Dein Tagesfortschritt</b><span id="progress-label" class="muted">0 von 5 Aufgaben</span></div>
+  <div class="progress"><span id="progress"></span></div>
+  <b>🗺️ Deine Lernreise</b>
+  <p class="muted">🟢 B1 Wiederholung　→　🔓 B2.1 Mittelstufe　→　🔒 B2.2 Fortgeschritten</p>
+</section>
+
+<nav aria-label="Navigasi">
+  <button class="active" data-tab="home">🏠 Start</button>
+  <button data-tab="vocab">📖 Wortschatz</button>
+  <button data-tab="grammar">🧠 Grammatik</button>
+  <button data-tab="sentence">🔤 Satzbau</button>
+  <button data-tab="review">🔁 Wiederholen</button>
+</nav>
+
+<section id="home" class="panel">
+  <h2>⚡ Deine heutige Mission</h2>
+  <p class="muted">Selesaikan misi harian dan kumpulkan XP.</p>
+  <button class="secondary mission" data-go="vocab">📖 Wortschatz Arena — 2 soal</button>
+  <button class="secondary mission" data-go="grammar">🧠 Grammatik Challenge — 2 soal</button>
+  <button class="secondary mission" data-go="sentence">🔤 Satzbau Mission — 1 soal</button>
+</section>
+
+<section id="game" class="panel hidden">
+  <div class="row"><b id="mode">Wortschatz Arena</b><span id="count" class="muted"></span></div>
+  <div class="progress"><span id="gamebar"></span></div>
+  <p id="category" class="muted"></p>
+  <h2 id="question"></h2>
+  <p id="subtitle" class="muted"></p>
+  <div id="choices"></div>
+  <div id="feedback" aria-live="polite"></div>
+  <div class="row" style="margin-top:14px">
+    <button id="exit" class="secondary">← Zurück</button>
+    <button id="next" class="primary" disabled>Weiter →</button>
+  </div>
+</section>
+
+<section id="review" class="panel hidden">
+  <h2>🔁 Dein Wiederholungsbuch</h2>
+  <p class="muted">Daftar soal yang pernah kamu jawab salah.</p>
+  <div id="mistakes"></div>
+  <button id="clear" class="secondary">Hapus daftar</button>
+</section>
+
+<section class="panel">
+  <b>💡 Lern-Tipp des Tages</b>
+  <p class="muted">Gunakan setiap kosakata baru dalam satu kalimat buatanmu sendiri agar lebih mudah mengingat makna dan penggunaannya.</p>
+  <p class="muted">Aplikasi ini menyimpan progres secara lokal pada browser/perangkat ini.</p>
+</section>
+<footer><span>Deutsch Quest · Versi 1.0</span><button id="reset" class="secondary">Reset progres</button></footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const bank={
+vocab:[
+{q:'Was bedeutet „berücksichtigen“?',sub:'Pilih arti yang paling tepat.',a:['Mempertimbangkan','Mengabaikan','Membuktikan','Menghindari'],c:0,e:'Berücksichtigen berarti mempertimbangkan atau memperhatikan sesuatu.'},
+{q:'Was bedeutet „die Voraussetzung“?',sub:'Pilih terjemahan bahasa Indonesia.',a:['Kesempatan','Persyaratan / prasyarat','Pengalaman','Keputusan'],c:1,e:'Die Voraussetzung adalah syarat atau prasyarat yang harus dipenuhi.'},
+{q:'Was bedeutet „zuverlässig“?',sub:'Pilih arti yang paling tepat.',a:['Terampil','Tepat waktu','Dapat diandalkan','Berbahaya'],c:2,e:'Zuverlässig berarti dapat diandalkan atau bisa dipercaya.'},
+{q:'Was bedeutet „die Herausforderung“?',sub:'Pilih arti yang paling tepat.',a:['Tantangan','Keuntungan','Peraturan','Kebiasaan'],c:0,e:'Die Herausforderung berarti tantangan.'}
+],
+grammar:[
+{q:'Ich würde mich freuen, wenn Sie mir ___ könnten.',sub:'Konjunktiv II · Pilih bentuk yang tepat.',a:['antworten','antworteten','geantwortet','antwortest'],c:0,e:'Setelah könnten, kata kerja utama menggunakan Infinitiv: antworten.'},
+{q:'Obwohl er müde ___, lernt er weiter.',sub:'Nebensatz · Lengkapi kalimat.',a:['ist','sein','war','wäre'],c:0,e:'Dalam Nebensatz dengan obwohl, kata kerja terkonjugasi berada di akhir.'},
+{q:'Der Antrag ___ gerade geprüft.',sub:'Passiv Präsens · Pilih bentuk yang benar.',a:['hat','wird','wurde','ist'],c:1,e:'Passiv Präsens dibentuk dengan werden + Partizip II.'},
+{q:'Wenn ich mehr Zeit hätte, ___ ich einen Deutschkurs besuchen.',sub:'Konjunktiv II · Pilih bentuk yang tepat.',a:['werde','würde','wurde','bin'],c:1,e:'Untuk situasi hipotetis gunakan würde + Infinitiv.'}
+],
+sentence:[
+{q:'Pilih kalimat dengan susunan kata yang benar.',sub:'Konteks: menjelaskan alasan belajar bahasa Jerman.',a:['Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.','Ich lerne Deutsch, weil ich möchte arbeiten in Deutschland.','Ich lerne Deutsch, weil möchte ich in Deutschland arbeiten.','Ich lerne Deutsch, weil in Deutschland ich arbeiten möchte.'],c:0,e:'Dalam Nebensatz dengan weil, kata kerja terkonjugasi berada di akhir.'},
+{q:'Welche Formulierung ist höflicher?',sub:'Kamu meminta informasi tentang Ausbildung.',a:['Schicken Sie mir die Information!','Sie müssen mir Informationen schicken.','Könnten Sie mir bitte weitere Informationen schicken?','Ich will Informationen von Ihnen.'],c:2,e:'Könnten Sie ... bitte? adalah bentuk permintaan sopan.'}
+]};
+const today=new Date().toLocaleDateString('en-CA');
+let xp=0,done=0,idx=0,mode='vocab',current=[],answered=false,miss=[],completed=[];
+try{const s=JSON.parse(localStorage.getItem('dq-pwa-progress')||'{}');if(s.date===today){xp=s.xp||0;done=s.done||0;miss=s.miss||[];completed=s.completed||[]}}catch(e){}
+function save(){try{localStorage.setItem('dq-pwa-progress',JSON.stringify({date:today,xp,done,miss,completed}))}catch(e){}}
+function stats(){$('xp').textContent=xp+' XP';$('level').textContent=1+Math.floor(xp/100);$('progress-label').textContent=Math.min(done,5)+' dari 5 tugas';$('progress').style.width=Math.min(100,done/5*100)+'%'}
+function show(tab){
+$('home').classList.toggle('hidden',tab!=='home');$('game').classList.add('hidden');$('review').classList.toggle('hidden',tab!=='review');
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+if(tab==='review')renderMiss();
+if(['vocab','grammar','sentence'].includes(tab))start(tab);
+}
+function start(m){mode=m;current=bank[m].slice(0,m==='vocab'?2:m==='grammar'?2:1);idx=0;$('home').classList.add('hidden');$('review').classList.add('hidden');$('game').classList.remove('hidden');$('mode').textContent=m==='vocab'?'📖 Wortschatz Arena':m==='grammar'?'🧠 Grammatik Challenge':'🔤 Satzbau Mission';render()}
+function render(){
+const item=current[idx];answered=false;$('count').textContent='Aufgabe '+(idx+1)+' / '+current.length;$('gamebar').style.width=(idx/current.length*100)+'%';
+$('category').textContent=mode==='vocab'?'B2.1 · Deutsch–Indonesisch':mode==='grammar'?'B2.1 · Grammatik':'B2.1 · Satzstellung';
+$('question').textContent=item.q;$('subtitle').textContent=item.sub;$('feedback').textContent='';$('next').disabled=true;$('next').textContent='Weiter →';$('choices').innerHTML='';
+item.a.forEach((v,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>answer(i);$('choices').appendChild(b)});
+}
+function answer(i){
+if(answered)return;answered=true;const item=current[idx],ok=i===item.c;
+[...$('choices').children].forEach((b,j)=>{b.disabled=true;if(j===item.c)b.classList.add('good');if(j===i&&!ok)b.classList.add('bad')});
+if(ok){xp+=10;$('feedback').innerHTML='<div class="feedback" style="background:#effaf5">✅ <b>Richtig! +10 XP</b><br>'+item.e+'</div>'}
+else{miss.unshift({q:item.q,answer:item.a[item.c],ex:item.e});$('feedback').innerHTML='<div class="feedback" style="background:#fff3f1">💡 <b>Jawaban belum tepat.</b><br>Jawaban benar: <b>'+item.a[item.c]+'</b><br>'+item.e+'</div>'}
+$('next').disabled=false;stats();save();
+}
+function finish(){
+const key=mode+'-'+today;if(!completed.includes(key)){completed.push(key);done++}
+stats();save();$('gamebar').style.width='100%';$('question').textContent='🎉 Mission abgeschlossen!';$('subtitle').textContent='Bagus! Kamu sudah menyelesaikan latihan ini.';
+$('choices').innerHTML='<div class="feedback" style="background:#eef5f8">Kamu menyelesaikan '+current.length+' soal. Terus berlatih untuk memperkuat kemampuan B2-mu!</div>';$('feedback').textContent='';$('next').disabled=false;$('next').textContent='Kembali ke Start';
+}
+function advance(){if($('next').textContent==='Kembali ke Start'){show('home');return}if(!answered)return;if(idx<current.length-1){idx++;render()}else finish()}
+function renderMiss(){
+$('mistakes').innerHTML='';if(!miss.length){$('mistakes').textContent='Belum ada kesalahan. Mulai latihan untuk mengisi daftar ini! 🌱';return}
+miss.forEach(m=>{const d=document.createElement('div');d.className='panel';const q=document.createElement('b');q.textContent=m.q;const a=document.createElement('p');a.textContent='Jawaban: '+m.answer;const e=document.createElement('p');e.className='muted';e.textContent=m.ex;d.append(q,a,e);$('mistakes').append(d)});
+}
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('next').addEventListener('click',advance);$('exit').addEventListener('click',()=>show('home'));
+$('clear').addEventListener('click',()=>{miss=[];save();renderMiss()});
+$('reset').addEventListener('click',()=>{if(confirm('Hapus semua XP dan progres belajar?')){xp=0;done=0;miss=[];completed=[];save();stats();show('home')}});
+stats();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>
